@@ -1,0 +1,6 @@
+{
+  // Sitio estático servido por Cloudflare Workers (static assets)
+  "name": "despensa-cocina",
+  "compatibility_date": "2026-11-01",
+  "assets": { "directory": "./public", "not_found_handling": "single-page-application" }
+}

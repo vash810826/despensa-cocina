@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Despensa & Cocina</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cocina de casa, práctica y cálida; herramienta que se usa con una mano en el súper.
+   IDEA: la libreta de recetas de la familia + la lista pegada en el refri.
+   PICTURE: la semana como barras de calorías por día (tocar = abrir el día); las tarjetas de comida son la herramienta.
+   COLOUR and TYPE: blanco limpio, verde albahaca dominante, jitomate como acento, azafrán de apoyo; Fraunces para títulos, Inter para datos.
+   LAYOUT: mobile-first, una columna, navegación inferior fija; en pantallas anchas la navegación sube y el contenido se centra a 860px. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#121513);--card:light-dark(#f4f6f2,#1b201c);--line:light-dark(#dfe4dc,#2c342e);
+ --ink:light-dark(#1b1d1a,#eef1ec);--mute:light-dark(#5d665e,#a3ada4);
+ --basil:light-dark(#2f6b3f,#7cc08f);--basil-bg:light-dark(#2f6b3f,#1f3a27);--on-basil:#fff;
+ --tomato:light-dark(#d9432a,#ff7a5f);--saffron:light-dark(#e8a420,#f2c25a);
+ --p:light-dark(#3b6fd1,#86a9ef);--c:light-dark(#e8a420,#f2c25a);--g:light-dark(#c2410c,#fb8b58)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:26px}h2{font-size:30px}h3{font-size:19px}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--saffron);outline-offset:2px}
+header.top{background:var(--basil-bg);color:var(--on-basil);padding:14px max(4vw,16px) 12px}
+header.top .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;max-width:860px;margin:0 auto}
+.house{font-size:14px;opacity:.9}
+.sync{font-size:13px;opacity:.8}
+main{max-width:860px;margin:0 auto;padding:18px max(4vw,16px)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 10px;font-size:13px;color:var(--mute);text-decoration:none;min-height:56px}
+nav.tabs a svg{width:22px;height:22px}
+nav.tabs a[aria-current=page]{color:var(--basil);font-weight:600}
+@media(min-width:900px){body{padding-bottom:0}nav.tabs{position:sticky;top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--line);grid-template-columns:repeat(5,160px);justify-content:center}nav.tabs a{flex-direction:row;gap:8px;justify-content:center;font-size:15px}}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.sub{color:var(--mute);font-size:14px;margin:4px 0 0}
+.btn{white-space:nowrap;border:0;border-radius:10px;padding:10px 16px;min-height:44px;background:var(--basil);color:var(--on-basil);font-weight:600}
+.btn.ghost{background:transparent;color:var(--basil);border:1.5px solid var(--basil)}
+.btn.warn{background:var(--tomato)}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:14px}
+.x{border:0;background:transparent;color:var(--mute);min-width:36px;min-height:36px;border-radius:8px;font-size:20px;line-height:1}
+.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px}
+input[type=text],input[type=email],input[type=number],input[type=search],select,textarea{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);min-height:44px}
+textarea{min-height:90px;resize:vertical}
+label.f{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}
+.chip{flex:none;border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 14px;min-height:38px;font-size:14px}
+.chip[aria-pressed=true]{background:var(--basil);border-color:var(--basil);color:var(--on-basil)}
+/* Semana: barras de kcal por adulto */
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;height:190px;position:relative;margin:6px 0 16px}
+.day{display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;border:0;background:transparent;padding:0;gap:4px;position:relative}
+.day .bar{background:var(--basil);opacity:.35;border-radius:8px 8px 4px 4px;min-height:4px;transition:height .3s}
+.day[aria-pressed=true] .bar{opacity:1}
+.day .kc{font-size:12px;color:var(--mute);text-align:center;white-space:nowrap}
+.day .dn{font-size:14px;font-weight:600;text-align:center}
+.day[aria-pressed=true] .dn{color:var(--basil)}
+.target{position:absolute;left:0;right:0;border-top:2px dashed var(--tomato);pointer-events:none}
+.target span{position:absolute;right:0;top:-20px;font-size:12px;color:var(--tomato);background:var(--bg);padding:0 4px}
+@media(prefers-reduced-motion:reduce){.day .bar{transition:none}}
+.meal h3{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.meal h3 small{font:500 13px Inter,sans-serif;color:var(--mute)}
+.dish-chip{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--bg);border-radius:10px;padding:6px 6px 6px 12px;margin:8px 0}
+.dish-chip button.nm{border:0;background:none;text-align:left;padding:4px 0;flex:1;font-weight:500}
+.dish-chip .k{font-size:13px;color:var(--mute);white-space:nowrap}
+.macros{display:flex;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.macros b{color:var(--ink);font-weight:600}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:middle}
+.mbar{display:flex;height:8px;border-radius:5px;overflow:hidden;margin-top:8px;background:var(--line)}
+.big{font:700 clamp(30px,8vw,40px)/1 Fraunces,serif;color:var(--basil)}
+.list .item{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line)}
+.list .item:last-child{border-bottom:0}
+.list .item .grow{flex:1}
+.list .item .q{white-space:nowrap;font-weight:600}
+.list .item.done .grow,.list .item.done .q{text-decoration:line-through;color:var(--mute)}
+.list .item small{display:block;color:var(--mute);font-size:13px}
+.cb{width:26px;height:26px;accent-color:var(--basil);flex:none}
+.cat{font:600 13px Inter,sans-serif;color:var(--basil);margin:18px 0 2px;text-transform:none}
+.dcard{display:block;width:100%;text-align:left;border:0;background:var(--card);border-radius:14px;padding:14px;margin-bottom:10px}
+.dcard .t{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.dcard .t b{font-size:17px}
+.dcard .t span{white-space:nowrap;font-weight:600;color:var(--basil)}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--bg);color:var(--mute);margin-right:6px}
+.warn-t{color:var(--tomato);font-size:13px}
+.empty{color:var(--mute);text-align:center;padding:30px 10px}
+.sample{font-size:13px;color:var(--mute);margin:4px 0 12px}
+/* Hoja (editor) */
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.panel{background:var(--bg);width:100%;max-width:720px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px max(4vw,16px) 24px}
+@media(min-width:720px){.sheet{align-items:center}.panel{border-radius:18px}}
+.panel .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;position:sticky;bottom:-24px;background:var(--bg);padding:12px 0}
+.line{display:grid;grid-template-columns:minmax(0,1fr) 92px 36px;gap:8px;align-items:center;margin-bottom:8px}
+.line .u{grid-column:1/-1;font-size:13px;color:var(--mute);margin-top:-4px}
+.tot{background:var(--card);border-radius:12px;padding:12px;margin-top:12px}
+table.sc{width:100%;border-collapse:collapse;font-size:15px}
+table.sc td{padding:8px 4px;border-bottom:1px solid var(--line)}
+table.sc td.n{text-align:right;white-space:nowrap;font-weight:600}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;display:flex;gap:12px;align-items:center;z-index:60;max-width:92vw}
+.toast[hidden]{display:none}
+.toast button{border:0;background:transparent;color:var(--saffron);font-weight:600;min-height:36px}
+.kid{display:grid;grid-template-columns:minmax(0,1fr) 90px 36px;gap:8px;align-items:center;margin-bottom:8px}
+.step{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.step button:not(.btn){width:44px;height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font-size:20px}
+.step output{min-width:2ch;text-align:center;font-weight:600;font-size:20px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="row">
+    <h1>Despensa &amp; Cocina</h1>
+    <span class="sync" id="sync">Guardado en este navegador</span>
+  </div>
+  <div class="row"><span class="house" id="house"></span></div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <a href="#menu" data-v="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Menú</a>
+  <a href="#platillos" data-v="platillos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 13h18a9 9 0 0 1-18 0zM12 4v5M8 6l1.5 3M16 6l-1.5 3"/></svg>Platillos</a>
+  <a href="#super" data-v="super"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h2l2.5 11h11L21 7H6.5"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg>Súper</a>
+  <a href="#ingredientes" data-v="ingredientes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21c-5 0-8-4-8-8 0-3 2-6 5-6 1.5 0 2.2.7 3 .7S13.5 7 15 7c3 0 5 3 5 6 0 4-3 8-8 8zM12 7c0-2 1-4 3-5"/></svg>Ingredientes</a>
+  <a href="#ajustes" data-v="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="10" r="2.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M14.5 20c0-2.6 1.2-4.5 3-4.5s3 1.6 3 4.5"/></svg>Familia</a>
+</nav>
+
+<main id="view"></main>
+
+<div class="sheet" id="sheet" hidden><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" hidden><span id="toastMsg"></span><button id="toastUndo">Deshacer</button></div>
+<datalist id="inglist"></datalist>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+
+<script>
+{
+/* =====================================================================
+   Despensa & Cocina v1
+   - Estado único (objeto `S`) guardado en el almacén del artifact (db, doc "hogar/estado")
+     y copiado en localStorage como respaldo.
+   - Nutrición: cada ingrediente guarda kcal y macros por 100 g / 100 ml, o por pieza.
+   - Porciones: un platillo "rinde" N porciones de adulto. La familia equivale a
+     adultos + suma de factores de las niñas (por defecto 3 + 0.5 + 0.5 = 4).
+   ===================================================================== */
+
+const KEY = 'despensa-cocina-v1';
+const DAYS = [['lun','Lun','Lunes'],['mar','Mar','Martes'],['mie','Mié','Miércoles'],['jue','Jue','Jueves'],['vie','Vie','Viernes'],['sab','Sáb','Sábado'],['dom','Dom','Domingo']];
+const MEALS = [['desayuno','Desayuno'],['comida','Comida'],['cena','Cena'],['colacion','Colación']];
+const DISH_CATS = ['Desayuno','Plato fuerte','Guarnición','Sopa','Ensalada','Cena','Colación','Postre'];
+const ING_CATS = ['Frutas y verduras','Carnes y pescado','Huevo y lácteos','Granos y cereales','Leguminosas','Panadería y tortillas','Abarrotes','Otros'];
+
+/* ---------- Utilidades ---------- */
+const $ = s => document.querySelector(s);
+const uid = () => Math.random().toString(36).slice(2, 10);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r0 = n => Math.round(n || 0);
+const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : 0; };
+const clone = o => JSON.parse(JSON.stringify(o));
+
+/* ---------- Datos iniciales (valores aproximados, base USDA / tablas mexicanas) ----------
+   formato: [nombre, categoría, unidad, kcal, proteína, carbohidratos, grasa]
+   unidad 'g' o 'ml' => valores por 100; 'pz' => valores por pieza */
+const SEED_INGS = [
+ ['Pechuga de pollo','Carnes y pescado','g',120,22.5,0,2.6],
+ ['Muslo de pollo sin piel','Carnes y pescado','g',120,19.7,0,4.1],
+ ['Carne molida de res 90/10','Carnes y pescado','g',176,20,0,10],
+ ['Bistec de res','Carnes y pescado','g',150,22,0,6.5],
+ ['Lomo de cerdo','Carnes y pescado','g',143,21,0,5.7],
+ ['Salmón','Carnes y pescado','g',208,20,0,13],
+ ['Atún en agua (escurrido)','Carnes y pescado','g',116,25.5,0,0.8],
+ ['Jamón de pavo','Carnes y pescado','g',104,17,2,3],
+ ['Huevo','Huevo y lácteos','pz',72,6.3,0.4,4.8],
+ ['Leche entera','Huevo y lácteos','ml',61,3.2,4.8,3.3],
+ ['Yogur griego natural','Huevo y lácteos','g',97,9,3.9,5],
+ ['Queso panela','Huevo y lácteos','g',240,18,3,18],
+ ['Queso Oaxaca','Huevo y lácteos','g',300,22,2.5,22],
+ ['Crema','Huevo y lácteos','ml',290,2.5,3,30],
+ ['Mantequilla','Huevo y lácteos','g',717,0.9,0.1,81],
+ ['Arroz blanco (crudo)','Granos y cereales','g',365,7.1,80,0.7],
+ ['Pasta seca','Granos y cereales','g',371,13,75,1.5],
+ ['Avena','Granos y cereales','g',389,16.9,66,6.9],
+ ['Harina de trigo','Granos y cereales','g',364,10.3,76,1],
+ ['Elote desgranado','Frutas y verduras','g',86,3.3,19,1.4],
+ ['Frijol negro cocido','Leguminosas','g',132,8.9,23.7,0.5],
+ ['Lenteja (cruda)','Leguminosas','g',352,24.6,63,1.1],
+ ['Tortilla de maíz','Panadería y tortillas','pz',65,1.7,13.4,0.9],
+ ['Tortilla de harina','Panadería y tortillas','pz',140,3.7,23,3.5],
+ ['Pan integral (rebanada)','Panadería y tortillas','pz',69,3.6,11.6,0.9],
+ ['Jitomate','Frutas y verduras','g',18,0.9,3.9,0.2],
+ ['Cebolla','Frutas y verduras','g',40,1.1,9.3,0.1],
+ ['Ajo (diente)','Frutas y verduras','pz',4,0.2,1,0],
+ ['Chile serrano','Frutas y verduras','g',32,1.7,6.7,0.4],
+ ['Zanahoria','Frutas y verduras','g',41,0.9,9.6,0.2],
+ ['Calabacita','Frutas y verduras','g',17,1.2,3.1,0.3],
+ ['Brócoli','Frutas y verduras','g',34,2.8,6.6,0.4],
+ ['Espinaca','Frutas y verduras','g',23,2.9,3.6,0.4],
+ ['Lechuga','Frutas y verduras','g',15,1.4,2.9,0.2],
+ ['Pepino','Frutas y verduras','g',15,0.7,3.6,0.1],
+ ['Pimiento morrón','Frutas y verduras','g',26,1,6,0.3],
+ ['Champiñones','Frutas y verduras','g',22,3.1,3.3,0.3],
+ ['Nopales','Frutas y verduras','g',16,1.3,3.3,0.1],
+ ['Papa','Frutas y verduras','g',77,2,17,0.1],
+ ['Camote','Frutas y verduras','g',86,1.6,20,0.1],
+ ['Cilantro','Frutas y verduras','g',23,2.1,3.7,0.5],
+ ['Aguacate','Frutas y verduras','g',160,2,8.5,14.7],
+ ['Limón','Frutas y verduras','pz',10,0.2,3.5,0],
+ ['Plátano','Frutas y verduras','pz',107,1.3,27,0.4],
+ ['Manzana','Frutas y verduras','pz',94,0.5,25,0.3],
+ ['Fresa','Frutas y verduras','g',32,0.7,7.7,0.3],
+ ['Puré de tomate','Abarrotes','g',38,1.6,9,0.2],
+ ['Aceite de oliva','Abarrotes','ml',828,0,0,92],
+ ['Aceite vegetal','Abarrotes','ml',828,0,0,92],
+ ['Azúcar','Abarrotes','g',387,0,100,0],
+ ['Almendras','Abarrotes','g',579,21,22,50],
+ ['Crema de cacahuate','Abarrotes','g',588,25,20,50],
+ ['Frijol azufrado cocido','Leguminosas','g',130,8.5,23.5,0.6],
+ ['Machaca de res','Carnes y pescado','g',280,55,2,6],
+ ['Pollo entero en piezas (con hueso)','Carnes y pescado','g',165,13,0,12],
+ ['Arrachera / diezmillo','Carnes y pescado','g',200,20,0,13],
+ ['Espinazo de cerdo (con hueso)','Carnes y pescado','g',160,14,0,11],
+ ['Pancita de res (menudo)','Carnes y pescado','g',85,12,0,3.7],
+ ['Chilorio (preparado)','Carnes y pescado','g',220,17,5,15],
+ ['Chorizo de cerdo','Carnes y pescado','g',455,24,2,38],
+ ['Tocino','Carnes y pescado','g',417,13,1.4,40],
+ ['Camarón crudo (pelado)','Carnes y pescado','g',85,20,0,0.5],
+ ['Sierra (filete)','Carnes y pescado','g',139,19.3,0,6.3],
+ ['Pargo / huachinango entero','Carnes y pescado','g',50,10,0,0.7],
+ ['Queso Chihuahua','Huevo y lácteos','g',374,24,5.6,29.7],
+ ['Queso fresco','Huevo y lácteos','g',299,18,3,24],
+ ['Maíz pozolero cocido','Granos y cereales','g',72,1.5,14,0.9],
+ ['Tostada de maíz','Panadería y tortillas','pz',55,1.1,8,2.3],
+ ['Repollo','Frutas y verduras','g',25,1.3,5.8,0.1],
+ ['Jugo de naranja','Frutas y verduras','ml',45,0.7,10.4,0.2],
+ ['Chile guajillo seco','Abarrotes','g',324,11,62,6],
+ ['Chile jalapeño en vinagre','Abarrotes','g',28,0.9,5,0.9],
+ ['Orégano seco','Abarrotes','g',265,9,69,4.3],
+ ['Mayonesa','Abarrotes','g',680,1,0.6,75],
+ ['Salsa inglesa / soya','Abarrotes','ml',53,8,5,0],
+ ['Sal','Abarrotes','g',0,0,0,0],
+];
+
+/* Platillos de ejemplo: [nombre, categoría, porciones que rinde, [[ingrediente, cantidad]...], notas] */
+const SEED_DISHES = [
+ ['Tinga de pollo','Plato fuerte',4,[['Pechuga de pollo',600],['Jitomate',400],['Cebolla',150],['Ajo (diente)',2],['Puré de tomate',100],['Aceite vegetal',15],['Tortilla de maíz',12]],'Cocer y deshebrar el pollo. Sofreír cebolla en rodajas, agregar jitomate y ajo licuados con el puré; integrar pollo.'],
+ ['Huevos a la mexicana con frijoles','Desayuno',4,[['Huevo',8],['Jitomate',200],['Cebolla',80],['Chile serrano',10],['Aceite vegetal',10],['Frijol negro cocido',400],['Tortilla de maíz',8]],''],
+ ['Arroz rojo','Guarnición',6,[['Arroz blanco (crudo)',300],['Puré de tomate',150],['Cebolla',50],['Ajo (diente)',1],['Zanahoria',80],['Aceite vegetal',20]],'Rinde bien para congelar en porciones.'],
+ ['Avena con plátano','Desayuno',4,[['Avena',200],['Leche entera',800],['Plátano',2]],''],
+ ['Calabacitas con elote','Guarnición',4,[['Calabacita',500],['Elote desgranado',200],['Jitomate',150],['Cebolla',60],['Queso panela',120],['Aceite de oliva',10]],''],
+ ['Salmón con brócoli y papa','Cena',4,[['Salmón',560],['Brócoli',400],['Papa',500],['Aceite de oliva',20],['Limón',2]],''],
+ /* ---- Cocina del norte, con énfasis en Sinaloa ---- */
+ ['Machaca con huevo','Desayuno',4,[['Machaca de res',100],['Huevo',6],['Jitomate',150],['Cebolla',60],['Chile serrano',10],['Aceite vegetal',10],['Frijol azufrado cocido',300],['Tortilla de harina',8]],'Sofreír cebolla, chile y jitomate; agregar la machaca y luego el huevo batido. Servir con frijoles y tortillas de harina. Para las niñas, apartar antes de poner el chile.'],
+ ['Pollo asado estilo Sinaloa','Plato fuerte',5,[['Pollo entero en piezas (con hueso)',1600],['Jugo de naranja',200],['Chile guajillo seco',15],['Ajo (diente)',4],['Orégano seco',2],['Aceite vegetal',15],['Cebolla',200],['Tortilla de maíz',15]],'Marinar el pollo abierto (o en piezas) con naranja, guajillo, ajo y orégano licuados, mínimo 4 h. Asar al carbón; acompañar con cebollitas asadas, ensalada de repollo y salsa. Las piezas crudas marinadas se pueden empacar al vacío y congelar.'],
+ ['Ensalada de repollo','Guarnición',5,[['Repollo',400],['Zanahoria',100],['Limón',2],['Sal',3]],'Repollo fileteado fino con zanahoria rallada, limón y sal. Acompañante clásico del pollo asado.'],
+ ['Tostadas de ceviche de sierra','Cena',4,[['Sierra (filete)',500],['Limón',10],['Zanahoria',120],['Pepino',200],['Jitomate',200],['Cebolla',80],['Cilantro',20],['Chile serrano',10],['Tostada de maíz',12]],'Estilo Mazatlán: sierra molida o picada fina, curada en limón, con zanahoria rallada. Usar pescado muy fresco o previamente congelado.'],
+ ['Gallina pinta','Sopa',6,[['Espinazo de cerdo (con hueso)',700],['Maíz pozolero cocido',400],['Frijol azufrado cocido',400],['Chile guajillo seco',20],['Cebolla',100],['Ajo (diente)',3],['Orégano seco',2],['Tortilla de maíz',12]],'Caldo típico de Sinaloa y Sonora: espinazo con maíz y frijol en caldo de chile colorado. Se congela muy bien en porciones.'],
+ ['Burritos de chilorio','Cena',4,[['Chilorio (preparado)',400],['Tortilla de harina',8],['Frijol azufrado cocido',250],['Aguacate',150]],'Calentar el chilorio, untar frijoles en la tortilla y enrollar. Para las niñas, burrito de frijol con queso si el chilorio pica.'],
+ ['Aguachile de camarón','Plato fuerte',4,[['Camarón crudo (pelado)',600],['Limón',12],['Pepino',300],['Cebolla',100],['Chile serrano',30],['Cilantro',20],['Aguacate',150],['Tostada de maíz',12]],'Camarón abierto en mariposa, curado en limón licuado con chile serrano y cilantro. Para las niñas: camarón cocido con pepino y limón, sin chile.'],
+ ['Tacos gobernador','Cena',4,[['Camarón crudo (pelado)',450],['Queso Chihuahua',200],['Tortilla de maíz',12],['Pimiento morrón',150],['Cebolla',100],['Jitomate',150],['Mantequilla',15]],'Original de Mazatlán: camarón salteado con verduras, en tortilla con queso fundido, dorado en comal.'],
+ ['Chilaquiles rojos','Desayuno',4,[['Tortilla de maíz',16],['Aceite vegetal',40],['Jitomate',400],['Chile guajillo seco',15],['Cebolla',60],['Ajo (diente)',2],['Queso fresco',100],['Crema',60],['Huevo',4]],'Totopos dorados (o al horno para menos grasa) bañados en salsa roja; con queso, crema y huevo estrellado.'],
+ ['Carne asada','Plato fuerte',5,[['Arrachera / diezmillo',1000],['Cebolla',200],['Limón',4],['Sal',8],['Aguacate',300],['Tortilla de harina',10]],'Carne asada norteña al carbón con cebollitas, guacamole y tortillas de harina. Lo que sobre sirve para tacos o burritos.'],
+ ['Frijoles charros','Guarnición',6,[['Frijol azufrado cocido',800],['Tocino',80],['Chorizo de cerdo',100],['Jitomate',200],['Cebolla',100],['Chile serrano',15],['Cilantro',15]],'Se congelan bien en porciones.'],
+ ['Sopa de fideo','Sopa',5,[['Pasta seca',200],['Puré de tomate',200],['Cebolla',50],['Ajo (diente)',1],['Aceite vegetal',15]],'Dorar el fideo, agregar caldillo de tomate y agua o caldo.'],
+ ['Huevos con chorizo','Desayuno',4,[['Huevo',8],['Chorizo de cerdo',150],['Frijol azufrado cocido',300],['Tortilla de harina',8]],''],
+ ['Pescado zarandeado','Plato fuerte',5,[['Pargo / huachinango entero',1800],['Mayonesa',60],['Salsa inglesa / soya',40],['Chile guajillo seco',10],['Mantequilla',30],['Ajo (diente)',4],['Limón',4],['Cebolla',100],['Tortilla de maíz',15]],'Pescado abierto en mariposa, untado con adobo de mayonesa, salsas y chile; asado en zaranda al carbón. Cantidad con hueso y cabeza.'],
+ ['Camarones a la diabla','Plato fuerte',4,[['Camarón crudo (pelado)',700],['Chile guajillo seco',25],['Jitomate',300],['Puré de tomate',100],['Ajo (diente)',3],['Cebolla',60],['Mantequilla',30]],'Para las niñas, apartar camarones salteados con mantequilla antes de la salsa.'],
+ ['Menudo norteño','Sopa',6,[['Pancita de res (menudo)',1200],['Maíz pozolero cocido',500],['Cebolla',150],['Ajo (diente)',4],['Orégano seco',3],['Limón',6],['Tortilla de maíz',12]],'Menudo blanco, de domingo. Cocer la pancita lento (olla exprés ahorra horas). Ideal para congelar por porciones.'],
+ ['Esquite (elote en vaso)','Colación',4,[['Elote desgranado',600],['Mayonesa',40],['Queso fresco',60],['Limón',2]],'Elote cocido con un poco de mayonesa, queso y limón. El chile en polvo va aparte para las niñas.'],
+ ['Yogur griego con fresas y almendras','Colación',4,[['Yogur griego natural',600],['Fresa',300],['Almendras',60]],''],
+ ['Plátano con crema de cacahuate','Colación',4,[['Plátano',4],['Crema de cacahuate',64]],''],
+ ['Sopa fría de coditos','Guarnición',6,[['Pasta seca',250],['Mayonesa',120],['Crema',100],['Jamón de pavo',150],['Elote desgranado',150],['Chile jalapeño en vinagre',40]],'Infaltable en la carne asada del norte. Se guarda 3 días en refrigeración.'],
+];
+
+function seedState(){
+  const ings = SEED_INGS.map(([name,cat,unit,kcal,p,c,g]) => ({id:uid(),name,cat,unit,kcal,p,c,g}));
+  const byName = n => ings.find(i => i.name === n)?.id;
+  const dishes = SEED_DISHES.map(([name,cat,serv,lines,notes]) => ({id:uid(),name,cat,serv,notes,lines:lines.map(([n,q]) => ({ing:byName(n),qty:q}))}));
+  const d = n => dishes.find(x => x.name === n).id;
+  const menu = emptyMenu();
+  // Semana completa de ejemplo: cocina del norte con énfasis en Sinaloa
+  const W = {
+    lun:{desayuno:['Machaca con huevo'], comida:['Pollo asado estilo Sinaloa','Arroz rojo','Ensalada de repollo'], cena:['Tostadas de ceviche de sierra']},
+    mar:{desayuno:['Avena con plátano'], comida:['Gallina pinta'], cena:['Burritos de chilorio'], colacion:['Yogur griego con fresas y almendras','Esquite (elote en vaso)']},
+    mie:{desayuno:['Huevos a la mexicana con frijoles'], comida:['Aguachile de camarón','Sopa fría de coditos'], cena:['Tinga de pollo'], colacion:['Esquite (elote en vaso)']},
+    jue:{desayuno:['Chilaquiles rojos'], comida:['Carne asada','Frijoles charros'], cena:['Sopa de fideo'], colacion:['Plátano con crema de cacahuate']},
+    vie:{desayuno:['Huevos con chorizo'], comida:['Pescado zarandeado','Arroz rojo','Ensalada de repollo'], cena:['Tacos gobernador']},
+    sab:{desayuno:['Machaca con huevo'], comida:['Camarones a la diabla','Arroz rojo'], cena:['Burritos de chilorio'], colacion:['Yogur griego con fresas y almendras']},
+    dom:{desayuno:['Menudo norteño'], comida:['Carne asada','Frijoles charros','Sopa fría de coditos'], cena:['Calabacitas con elote']},
+  };
+  Object.entries(W).forEach(([k,ms]) => Object.entries(ms).forEach(([m,names]) => menu[k][m] = names.map(d)));
+  return {v:1, ts:0, sample:true,
+    family:{adults:3, kids:[{id:uid(),name:'Niña 1',f:0.5},{id:uid(),name:'Niña 2',f:0.5}], target:2000},
+    ings, dishes, menu, checked:{}, extras:[]};
+}
+function emptyMenu(){ const m={}; DAYS.forEach(([k]) => { m[k]={}; MEALS.forEach(([mk]) => m[k][mk]=[]); }); return m; }
+
+/* ---------- Estado ---------- */
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)); } catch(e) { S = null; }
+if (!S || !S.ings) S = seedState();   // sin ediciones propias: usar siempre el ejemplo más reciente
+
+const ing = id => S.ings.find(i => i.id === id);
+const dish = id => S.dishes.find(d => d.id === id);
+const equiv = () => S.family.adults + S.family.kids.reduce((a,k) => a + num(k.f), 0);
+
+/* Nutrición de una línea (ingrediente + cantidad) */
+function lineNut(l){
+  const i = ing(l.ing); if (!i) return {kcal:0,p:0,c:0,g:0};
+  const m = i.unit === 'pz' ? num(l.qty) : num(l.qty)/100;
+  return {kcal:i.kcal*m, p:i.p*m, c:i.c*m, g:i.g*m};
+}
+function sumNut(arr){ return arr.reduce((a,b) => ({kcal:a.kcal+b.kcal,p:a.p+b.p,c:a.c+b.c,g:a.g+b.g}), {kcal:0,p:0,c:0,g:0}); }
+const scaleNut = (n,f) => ({kcal:n.kcal*f,p:n.p*f,c:n.c*f,g:n.g*f});
+/* Total del platillo completo y por porción de adulto */
+function dishTotal(d){ return sumNut((d.lines||[]).map(lineNut)); }
+function dishPortion(d){ return scaleNut(dishTotal(d), 1/Math.max(num(d.serv),0.1)); }
+
+function fmtQty(q, unit){
+  if (unit === 'pz') { const r = Math.ceil(q*2)/2; return (r % 1 ? r.toFixed(1) : r) + ' pz'; }
+  if (q >= 1000) return (q/1000).toFixed(2).replace(/\.?0+$/,'') + (unit==='g'?' kg':' L');
+  return (q >= 50 ? Math.ceil(q/5)*5 : Math.round(q)) + ' ' + unit;
+}
+function macroHTML(n, big){
+  const tot = n.p*4 + n.c*4 + n.g*9 || 1;
+  return `<div class="macros"><span><span class="dot" style="background:var(--p)"></span>Proteína <b>${r0(n.p)} g</b></span><span><span class="dot" style="background:var(--c)"></span>Carbohidratos <b>${r0(n.c)} g</b></span><span><span class="dot" style="background:var(--g)"></span>Grasa <b>${r0(n.g)} g</b></span></div>`
+   + (big ? `<div class="mbar" aria-hidden="true"><i style="width:${n.p*400/tot}%;background:var(--p)"></i><i style="width:${n.c*400/tot}%;background:var(--c)"></i><i style="width:${n.g*900/tot}%;background:var(--g)"></i></div>` : '');
+}
+
+/* ---------- Persistencia: localStorage + Supabase ----------
+   Tabla `hogares`: una fila por hogar con todo el estado en `estado` (jsonb) y `ts`
+   (milisegundos de la última edición). Varias personas (tabla `miembros`) comparten la fila.
+   Regla de conflicto: gana la edición más reciente. Sin cuenta, todo queda en este equipo. */
+const CFG = window.DC_CONFIG || {};
+const sb = (CFG.supabaseUrl && CFG.supabaseAnonKey && window.supabase) ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey) : null;
+let hogarId = null, saving = false, again = false, lastTs = 0, saveTimer, retryTimer, channel = null, userEmail = '', loadingHogar = false;
+function setSync(t){ $('#sync').textContent = t; }
+function save(){
+  S.ts = Date.now(); S.sample = false;
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {}
+  clearTimeout(saveTimer); saveTimer = setTimeout(flush, 700);   // agrupa ráfagas de cambios
+}
+async function flush(){
+  if (!sb || !hogarId) return;
+  if (saving) { again = true; return; }                          // una escritura a la vez
+  saving = true; lastTs = S.ts; setSync('Guardando…');
+  const { error } = await sb.from('hogares').update({ estado: S, ts: S.ts }).eq('id', hogarId);
+  saving = false;
+  if (error) { setSync('Sin conexión: guardado en este equipo'); clearTimeout(retryTimer); retryTimer = setTimeout(flush, 8000); }
+  else setSync('Sincronizado');
+  if (again) { again = false; flush(); }
+}
+/* Aplica un cambio hecho en otro dispositivo, si es más nuevo que lo local */
+function applyRemote(row){
+  if (!row || !row.estado || !row.estado.ings) return;
+  if ((row.ts || 0) > (S.ts || 0) && row.ts !== lastTs) {
+    S = row.estado; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {}
+    if (sheetCtx !== 'edit' && sheetCtx !== 'ing') render();      // no interrumpir una edición abierta
+  }
+}
+async function loadHogar(){
+  if (loadingHogar || hogarId) return; loadingHogar = true; setSync('Conectando…');
+  const { data: { user } } = await sb.auth.getUser();
+  if (!user) { loadingHogar = false; return; }
+  userEmail = user.email || '';
+  // ¿Llegó con un enlace de invitación? (?unirse=CODIGO)
+  let joined = false;
+  const code = new URLSearchParams(location.search).get('unirse');
+  if (code) {
+    const { error } = await sb.rpc('unirse_hogar', { p_codigo: code.trim().toUpperCase() });
+    history.replaceState(null, '', location.pathname + location.hash);
+    if (error) toast('La invitación no es válida o ya venció'); else { joined = true; toast('Te uniste al hogar'); }
+  }
+  const { data: m } = await sb.from('miembros').select('hogar_id, unido_en, hogares(id, nombre, estado, ts)').eq('user_id', user.id).order('unido_en', { ascending: false }).limit(1);
+  let h = m && m[0] && m[0].hogares;
+  if (!h) {   // primer ingreso: el hogar nace con lo que haya en este equipo (o el ejemplo)
+    const { data, error } = await sb.from('hogares').insert({ nombre: 'Mi hogar', estado: S, ts: S.ts || 0 }).select('id, nombre, estado, ts').single();
+    if (error) { setSync('No se pudo crear el hogar'); loadingHogar = false; return; }
+    h = data;
+  }
+  hogarId = h.id;
+  if (joined || ((h.ts || 0) >= (S.ts || 0) && h.estado && h.estado.ings)) {
+    S = h.estado; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {}
+  } else flush();                                                 // lo local es más nuevo: subirlo
+  render(); setSync('Sincronizado'); loadingHogar = false;
+  channel = sb.channel('hogar-' + hogarId)
+    .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'hogares', filter: 'id=eq.' + hogarId }, p => applyRemote(p.new))
+    .subscribe();
+}
+async function refreshRemote(){
+  if (!sb || !hogarId) return;
+  const { data } = await sb.from('hogares').select('estado, ts').eq('id', hogarId).single();
+  applyRemote(data);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshRemote(); });
+async function connect(){
+  if (!sb) { setSync('Modo local'); return; }
+  sb.auth.onAuthStateChange((ev) => {
+    // no llamar a Supabase dentro del callback (recomendación de supabase-js)
+    if (ev === 'SIGNED_IN') setTimeout(() => { if (sheetCtx === 'auth') closeSheet(); loadHogar(); }, 0);
+    if (ev === 'SIGNED_OUT') { hogarId = null; userEmail = ''; if (channel) sb.removeChannel(channel); channel = null; setSync('Sin cuenta: guardado en este equipo'); render(); }
+  });
+  const { data: { session } } = await sb.auth.getSession();
+  if (session) loadHogar(); else { setSync('Sin cuenta: guardado en este equipo'); authScreen(); }
+}
+let authEmail = '';
+function authScreen(sent){
+  openSheet(`<h2>Entrar a Despensa &amp; Cocina</h2>
+    <p class="sub">Con tu cuenta, el menú y la lista se guardan en la nube y se comparten con tu hogar.</p>
+    ${!sent ? `<form id="login"><label class="f" for="email">Correo</label><input type="email" id="email" required autocomplete="email" value="${esc(authEmail)}">
+      <div class="acts"><button class="btn">Enviarme el código</button><button type="button" class="btn ghost" data-act="close">Usar sin cuenta</button></div></form>`
+    : `<p>Te enviamos un correo a <b>${esc(authEmail)}</b>. Abre el enlace o escribe aquí el código de 6 dígitos.</p>
+      <form id="otp"><label class="f" for="code">Código</label><input type="text" id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required>
+      <div class="acts"><button class="btn">Entrar</button><button type="button" class="btn ghost" data-act="login">Usar otro correo</button></div></form>`}`, 'auth');
+}
+
+/* ---------- Deshacer ---------- */
+let undoSnap = null, toastTimer;
+function toast(msg, withUndo){
+  $('#toastMsg').textContent = msg; $('#toastUndo').hidden = !withUndo; $('#toast').hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => $('#toast').hidden = true, 6000);
+}
+function checkpoint(){ undoSnap = JSON.stringify(S); }
+$('#toastUndo').onclick = () => { if (undoSnap) { S = JSON.parse(undoSnap); undoSnap = null; save(); render(); } $('#toast').hidden = true; };
+
+/* ---------- Navegación ---------- */
+let view = 'menu', curDay = (['dom','lun','mar','mie','jue','vie','sab'])[new Date().getDay()];
+let dishFilter = 'Todos', dishQuery = '', ingQuery = '';
+function route(){ const h = location.hash.slice(1); view = ['menu','platillos','super','ingredientes','ajustes'].includes(h) ? h : 'menu'; render(); }
+window.addEventListener('hashchange', route);
+
+function render(){
+  const e = equiv();
+  const kids = S.family.kids.length;
+  $('#house').textContent = `${S.family.adults} adulto${S.family.adults===1?'':'s'}${kids?` · ${kids} niñ${kids===1?'a':'as'}`:''} = ${+e.toFixed(2)} porciones equivalentes`;
+  document.querySelectorAll('#tabs a').forEach(a => a.dataset.v === view ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current'));
+  $('#inglist').innerHTML = S.ings.map(i => `<option value="${esc(i.name)}">`).join('');
+  $('#view').innerHTML = ({menu:vMenu, platillos:vDishes, super:vShop, ingredientes:vIngs, ajustes:vFamily})[view]();
+}
+
+/* ---------- Vista: Menú semanal ---------- */
+function dayNut(k){ return sumNut(MEALS.flatMap(([m]) => (S.menu[k][m]||[]).map(id => dish(id) ? dishPortion(dish(id)) : {kcal:0,p:0,c:0,g:0}))); }
+function vMenu(){
+  const tgt = num(S.family.target) || 2000;
+  const kc = DAYS.map(([k]) => dayNut(k).kcal);
+  const max = Math.max(tgt*1.25, ...kc);
+  const bars = DAYS.map(([k,s],i) => `<button class="day" data-act="day" data-k="${k}" aria-pressed="${k===curDay}" aria-label="${DAYS[i][2]}: ${r0(kc[i])} kcal por adulto">
+     <span class="kc">${kc[i] ? r0(kc[i]) : '–'}</span><span class="bar" style="height:${kc[i]/max*140}px"></span><span class="dn">${s}</span></button>`).join('');
+  const n = dayNut(curDay), dn = DAYS.find(d => d[0]===curDay)[2];
+  const opts = cat => {
+    const sorted = [...S.dishes].sort((a,b) => (b.cat===cat)-(a.cat===cat) || a.name.localeCompare(b.name));
+    return `<option value="">+ Agregar platillo</option>` + sorted.map(d => `<option value="${d.id}">${esc(d.name)} · ${r0(dishPortion(d).kcal)} kcal</option>`).join('');
+  };
+  const catFor = {desayuno:'Desayuno',comida:'Plato fuerte',cena:'Cena',colacion:'Colación'};
+  const meals = MEALS.map(([m,label]) => {
+    const ids = S.menu[curDay][m] || [];
+    const mk = sumNut(ids.map(id => dish(id) ? dishPortion(dish(id)) : {kcal:0,p:0,c:0,g:0})).kcal;
+    return `<section class="card meal"><h3>${label} <small>${mk ? r0(mk)+' kcal por adulto' : ''}</small></h3>
+      ${ids.map((id,ix) => { const d = dish(id); if (!d) return ''; return `<div class="dish-chip"><button class="nm" data-act="viewdish" data-id="${d.id}">${esc(d.name)}</button><span class="k">${r0(dishPortion(d).kcal)} kcal</span><button class="x" aria-label="Quitar" data-act="unslot" data-m="${m}" data-ix="${ix}">×</button></div>`; }).join('')}
+      <select data-act="slot" data-m="${m}" aria-label="Agregar platillo a ${label}">${opts(catFor[m])}</select></section>`;
+  }).join('');
+  return `<div class="head"><div><h2>Menú de la semana</h2><p class="sub">Calorías por adulto cada día. Toca un día para planearlo.</p></div>
+    <button class="btn ghost sm" data-act="clearweek">Nueva semana</button></div>
+    ${S.sample ? '<p class="sample">Ejemplo: una semana completa de cocina del norte y Sinaloa. Cámbiala a tu gusto.</p>' : ''}
+    <div class="week">${bars}<div class="target" style="bottom:${tgt/max*140+25}px"><span>meta ${tgt}</span></div></div>
+    <section class="card"><div class="head" style="margin:0"><h3>${dn}</h3></div>
+      <div class="big">${r0(n.kcal)} <span style="font-size:18px">kcal por adulto</span></div>
+      <p class="sub">Cada niña: ${S.family.kids.map(k => `${esc(k.name)} ≈ ${r0(n.kcal*num(k.f))} kcal`).join(' · ') || 'sin niñas registradas'}</p>
+      ${macroHTML(n,true)}</section>
+    ${meals}`;
+}
+
+/* ---------- Vista: Platillos ---------- */
+function vDishes(){
+  const q = dishQuery.toLowerCase();
+  const list = S.dishes.filter(d => (dishFilter==='Todos' || d.cat===dishFilter) && d.name.toLowerCase().includes(q)).sort((a,b) => a.name.localeCompare(b.name));
+  return `<div class="head"><div><h2>Platillos</h2><p class="sub">${S.dishes.length} recetas. Calorías por porción de adulto.</p></div><button class="btn" data-act="newdish">Nuevo platillo</button></div>
+    <input type="search" id="dq" placeholder="Buscar platillo" value="${esc(dishQuery)}" aria-label="Buscar platillo" style="margin-bottom:10px">
+    <div class="chips">${['Todos',...DISH_CATS].map(c => `<button class="chip" data-act="dfilter" data-c="${c}" aria-pressed="${c===dishFilter}">${c}</button>`).join('')}</div>
+    ${list.length ? list.map(d => { const p = dishPortion(d); const miss = d.lines.some(l => !ing(l.ing)); return `<button class="dcard" data-act="viewdish" data-id="${d.id}">
+      <div class="t"><b>${esc(d.name)}</b><span>${r0(p.kcal)} kcal</span></div>
+      <div style="margin:4px 0 6px"><span class="tag">${esc(d.cat)}</span><span class="tag">rinde ${+num(d.serv)} porc.</span>${miss?'<span class="warn-t">falta un ingrediente</span>':''}</div>
+      ${macroHTML(p)}</button>`; }).join('') : `<p class="empty">No hay platillos con ese filtro.</p>`}`;
+}
+
+/* Detalle de platillo con escalado a la familia */
+let scaleTo = null;
+function openDish(id){
+  const d = dish(id); if (!d) return;
+  const target = scaleTo ?? equiv();
+  const f = target / Math.max(num(d.serv), 0.1);
+  const p = dishPortion(d);
+  openSheet(`<div class="head"><div><h2>${esc(d.name)}</h2><p class="sub">${esc(d.cat)} · la receta rinde ${+num(d.serv)} porciones de adulto</p></div><button class="x" data-act="close" aria-label="Cerrar">×</button></div>
+    <div class="tot"><div class="big">${r0(p.kcal)} <span style="font-size:18px">kcal por porción de adulto</span></div>
+      <p class="sub">${S.family.kids.map(k => `${esc(k.name)} (${+num(k.f)}): ${r0(p.kcal*num(k.f))} kcal`).join(' · ')}</p>${macroHTML(p,true)}</div>
+    <label class="f" for="scale">Cocinar para (porciones de adulto)</label>
+    <div class="step"><button data-act="scale" data-d="-0.5">−</button><output id="scale">${+target.toFixed(2)}</output><button data-act="scale" data-d="0.5">+</button>
+      <button class="btn ghost sm" data-act="scalefam" style="margin-left:auto">Mi familia (${+equiv().toFixed(2)})</button></div>
+    <table class="sc" style="margin-top:12px"><tbody>${d.lines.map(l => { const i = ing(l.ing); return `<tr><td>${i ? esc(i.name) : '<span class="warn-t">ingrediente borrado</span>'}</td><td class="n">${i ? fmtQty(num(l.qty)*f, i.unit) : ''}</td></tr>`; }).join('')}</tbody></table>
+    <p class="sub">Total del platillo escalado: ${r0(dishTotal(d).kcal*f)} kcal.</p>
+    ${d.notes ? `<h3 style="margin-top:16px">Preparación</h3><p style="white-space:pre-wrap">${esc(d.notes)}</p>` : ''}
+    <label class="f" for="addday">Agregar al menú</label>
+    <div class="grid2"><select id="addday">${DAYS.map(([k,,n]) => `<option value="${k}" ${k===curDay?'selected':''}>${n}</option>`).join('')}</select>
+      <select id="addmeal">${MEALS.map(([m,l]) => `<option value="${m}">${l}</option>`).join('')}</select></div>
+    <div class="acts"><button class="btn" data-act="addtomenu" data-id="${d.id}">Agregar al menú</button><button class="btn ghost" data-act="editdish" data-id="${d.id}">Editar receta</button><button class="btn ghost" data-act="dupdish" data-id="${d.id}">Duplicar</button></div>`, 'dish:'+id);
+}
+
+/* Editor de platillo: trabaja sobre una copia (draft) y guarda al final */
+let draft = null;
+function editDish(id){
+  draft = id ? clone(dish(id)) : {id:uid(), name:'', cat:'Plato fuerte', serv:4, notes:'', lines:[{ing:null,qty:''}], isNew:true};
+  renderEditor();
+}
+function renderEditor(){
+  const d = draft;
+  openSheet(`<div class="head"><h2>${d.isNew ? 'Nuevo platillo' : 'Editar platillo'}</h2><button class="x" data-act="close" aria-label="Cerrar">×</button></div>
+    <label class="f" for="e-name">Nombre</label><input type="text" id="e-name" value="${esc(d.name)}" placeholder="Ej. Albóndigas en chipotle">
+    <div class="grid2"><div><label class="f" for="e-cat">Tipo</label><select id="e-cat">${DISH_CATS.map(c => `<option ${c===d.cat?'selected':''}>${c}</option>`).join('')}</select></div>
+      <div><label class="f" for="e-serv">Rinde (porciones de adulto)</label><input type="number" id="e-serv" inputmode="decimal" min="0.5" step="0.5" value="${esc(d.serv)}"></div></div>
+    <h3 style="margin:18px 0 8px">Ingredientes</h3>
+    <div id="e-lines">${d.lines.map((l,ix) => lineRow(l,ix)).join('')}</div>
+    <button class="btn ghost sm" data-act="addline">+ Ingrediente</button>
+    <div class="tot" id="e-tot"></div>
+    <label class="f" for="e-notes">Preparación y notas</label><textarea id="e-notes">${esc(d.notes)}</textarea>
+    <div class="acts"><button class="btn" data-act="savedish">Guardar</button><button class="btn ghost" data-act="close">Cancelar</button>${d.isNew ? '' : `<button class="btn warn" data-act="deldish" data-id="${d.id}">Borrar</button>`}</div>`, 'edit');
+  updateTotals();
+}
+function lineRow(l, ix){
+  const i = ing(l.ing);
+  const name = i ? i.name : (l.name || '');
+  const unknown = !i && name;
+  return `<div class="line" data-ix="${ix}"><input type="text" list="inglist" class="l-name" value="${esc(name)}" placeholder="Ingrediente" aria-label="Ingrediente">
+    <input type="number" inputmode="decimal" class="l-qty" value="${esc(l.qty)}" placeholder="${i ? i.unit : 'cant.'}" aria-label="Cantidad">
+    <button class="x" data-act="delline" data-ix="${ix}" aria-label="Quitar ingrediente">×</button>
+    <div class="u">${i ? `${i.unit === 'pz' ? 'piezas' : i.unit === 'g' ? 'gramos' : 'mililitros'} · ${r0(lineNut(l).kcal)} kcal` : unknown ? `No está en tu catálogo. <button class="btn ghost sm" data-act="quicking" data-ix="${ix}">Crear «${esc(name)}»</button>` : 'Escribe y elige de la lista'}</div></div>`;
+}
+function updateTotals(){
+  const d = draft, t = dishTotal(d), p = scaleNut(t, 1/Math.max(num(d.serv),0.1)), e = equiv();
+  $('#e-tot').innerHTML = `<b>${r0(p.kcal)} kcal por porción de adulto</b> · ${r0(t.kcal)} kcal el platillo completo${macroHTML(p,true)}
+    <p class="sub">Para tu familia (${+e.toFixed(2)} porc.): ${r0(p.kcal*e)} kcal en total.</p>`;
+}
+
+/* Editor de ingrediente */
+let ingDraft = null, ingReturn = null;
+function editIng(id, presetName){
+  ingDraft = id ? clone(ing(id)) : {id:uid(), name:presetName||'', cat:'Frutas y verduras', unit:'g', kcal:0, p:0, c:0, g:0, isNew:true};
+  const i = ingDraft;
+  const per = u => u === 'pz' ? 'por pieza' : `por 100 ${u}`;
+  openSheet(`<div class="head"><h2>${i.isNew ? 'Nuevo ingrediente' : 'Editar ingrediente'}</h2><button class="x" data-act="close" aria-label="Cerrar">×</button></div>
+    <label class="f" for="i-name">Nombre</label><input type="text" id="i-name" value="${esc(i.name)}">
+    <div class="grid2"><div><label class="f" for="i-cat">Pasillo del súper</label><select id="i-cat">${ING_CATS.map(c => `<option ${c===i.cat?'selected':''}>${c}</option>`).join('')}</select></div>
+      <div><label class="f" for="i-unit">Se mide en</label><select id="i-unit">${[['g','gramos'],['ml','mililitros'],['pz','piezas']].map(([u,l]) => `<option value="${u}" ${u===i.unit?'selected':''}>${l}</option>`).join('')}</select></div></div>
+    <p class="sub" id="i-per" style="margin-top:12px">Valores nutricionales ${per(i.unit)} (de la etiqueta o de una tabla nutrimental):</p>
+    <div class="grid4">${[['kcal','kcal'],['p','Proteína g'],['c','Carbs g'],['g','Grasa g']].map(([k,l]) => `<div><label class="f" for="i-${k}">${l}</label><input type="number" inputmode="decimal" id="i-${k}" value="${esc(i[k])}"></div>`).join('')}</div>
+    <div class="acts"><button class="btn" data-act="saveing">Guardar</button><button class="btn ghost" data-act="close">Cancelar</button>${i.isNew ? '' : `<button class="btn warn" data-act="deling" data-id="${i.id}">Borrar</button>`}</div>`, 'ing');
+}
+
+/* ---------- Vista: Lista del súper ---------- */
+function shopping(){
+  const e = equiv(), map = {};
+  DAYS.forEach(([k]) => MEALS.forEach(([m]) => (S.menu[k][m]||[]).forEach(id => {
+    const d = dish(id); if (!d) return;
+    const f = e / Math.max(num(d.serv), 0.1);            // escala la receta al tamaño de la familia
+    d.lines.forEach(l => { const i = ing(l.ing); if (!i) return;
+      const it = map[i.id] ||= {i, q:0, uses:new Set()}; it.q += num(l.qty)*f; it.uses.add(d.name); });
+  })));
+  return Object.values(map);
+}
+function vShop(){
+  const items = shopping();
+  const total = items.length + S.extras.length, done = items.filter(x => S.checked[x.i.id]).length + S.extras.filter(x => x.done).length;
+  const groups = ING_CATS.map(c => [c, items.filter(x => (ING_CATS.includes(x.i.cat) ? x.i.cat : 'Otros') === c).sort((a,b) => a.i.name.localeCompare(b.i.name))]).filter(g => g[1].length);
+  return `<div class="head"><div><h2>Lista del súper</h2><p class="sub">Sale del menú de la semana, escalado a ${+equiv().toFixed(2)} porciones. ${done} de ${total} en el carrito.</p></div>
+    <button class="btn" data-act="copylist">Copiar lista</button></div>
+    ${!items.length ? '<p class="empty">Agrega platillos al menú y aquí aparecerá todo lo que necesitas comprar.</p>' : ''}
+    <div class="list">${groups.map(([c,arr]) => `<p class="cat">${c}</p>` + arr.map(x => `<label class="item ${S.checked[x.i.id]?'done':''}"><input type="checkbox" class="cb" data-act="check" data-id="${x.i.id}" ${S.checked[x.i.id]?'checked':''}>
+      <span class="grow">${esc(x.i.name)}<small>${[...x.uses].map(esc).join(', ')}</small></span><span class="q">${fmtQty(x.q, x.i.unit)}</span></label>`).join('')).join('')}</div>
+    <p class="cat">Extras</p>
+    <div class="list">${S.extras.map(x => `<div class="item ${x.done?'done':''}"><input type="checkbox" class="cb" data-act="checkx" data-id="${x.id}" ${x.done?'checked':''} aria-label="Comprado"><span class="grow">${esc(x.text)}</span><button class="x" data-act="delx" data-id="${x.id}" aria-label="Quitar">×</button></div>`).join('')}</div>
+    <form id="xform" class="grid2" style="grid-template-columns:minmax(0,1fr) auto;margin-top:8px"><input type="text" id="xtext" placeholder="Agregar algo más (servilletas, café…)" aria-label="Agregar extra"><button class="btn">Agregar</button></form>
+    ${done ? '<button class="btn ghost sm" data-act="uncheck" style="margin-top:16px">Desmarcar todo</button>' : ''}
+    <textarea id="copybox" hidden readonly style="margin-top:12px"></textarea>`;
+}
+function listText(){
+  const items = shopping().filter(x => !S.checked[x.i.id]);
+  const out = ['Lista del súper'];
+  ING_CATS.forEach(c => { const arr = items.filter(x => (ING_CATS.includes(x.i.cat) ? x.i.cat : 'Otros') === c); if (arr.length) { out.push('', c); arr.forEach(x => out.push(`- ${x.i.name}: ${fmtQty(x.q, x.i.unit)}`)); } });
+  const ex = S.extras.filter(x => !x.done); if (ex.length) { out.push('', 'Extras'); ex.forEach(x => out.push('- ' + x.text)); }
+  return out.join('\n');
+}
+
+/* ---------- Vista: Ingredientes ---------- */
+function vIngs(){
+  const q = ingQuery.toLowerCase();
+  const list = S.ings.filter(i => i.name.toLowerCase().includes(q)).sort((a,b) => a.name.localeCompare(b.name));
+  return `<div class="head"><div><h2>Ingredientes</h2><p class="sub">${S.ings.length} en tu catálogo. Los valores de inicio son aproximados; ajústalos con la etiqueta de tu marca.</p></div><button class="btn" data-act="newing">Nuevo</button></div>
+    <input type="search" id="iq" placeholder="Buscar ingrediente" value="${esc(ingQuery)}" aria-label="Buscar ingrediente">
+    <div class="list">${list.map(i => `<button class="item" data-act="editing" data-id="${i.id}" style="width:100%;border:0;border-bottom:1px solid var(--line);background:none;text-align:left">
+      <span class="grow">${esc(i.name)}<small>${esc(i.cat)} · P ${+i.p} · C ${+i.c} · G ${+i.g}${!i.kcal && i.name!=='Sal' ? ' · <span class="warn-t">sin datos</span>' : ''}</small></span>
+      <span class="q">${r0(i.kcal)} kcal<small style="font-weight:400">${i.unit==='pz'?'por pieza':'por 100 '+i.unit}</small></span></button>`).join('')}</div>`;
+}
+
+/* ---------- Vista: Familia y ajustes ---------- */
+function vFamily(){
+  const f = S.family;
+  return `<div class="head"><div><h2>Familia</h2><p class="sub">Define cuántos comen. Cada niña cuenta como una fracción de una porción de adulto.</p></div></div>
+    <section class="card"><h3>Adultos</h3><div class="step" style="margin-top:10px"><button data-act="adults" data-d="-1" aria-label="Menos">−</button><output>${f.adults}</output><button data-act="adults" data-d="1" aria-label="Más">+</button></div></section>
+    <section class="card"><h3>Niñas y niños</h3><p class="sub">Factor: 0.5 = media porción de adulto. Súbelo conforme crezcan.</p>
+      <div style="margin-top:10px">${f.kids.map(k => `<div class="kid"><input type="text" data-kid="${k.id}" data-k="name" value="${esc(k.name)}" aria-label="Nombre"><input type="number" inputmode="decimal" step="0.05" min="0" max="2" data-kid="${k.id}" data-k="f" value="${esc(k.f)}" aria-label="Factor de porción"><button class="x" data-act="delkid" data-id="${k.id}" aria-label="Quitar">×</button></div>`).join('')}</div>
+      <button class="btn ghost sm" data-act="addkid">+ Agregar</button>
+      <p class="sub" style="margin-top:10px">Total: <b>${+equiv().toFixed(2)}</b> porciones equivalentes por comida.</p></section>
+    <section class="card"><h3>Meta diaria por adulto</h3><p class="sub">Sólo sirve como referencia en la gráfica de la semana.</p>
+      <input type="number" inputmode="numeric" id="target" value="${esc(f.target)}" style="margin-top:8px;max-width:160px" aria-label="Meta de kcal"></section>
+    <section class="card"><h3>Cuenta y hogar</h3>
+      ${!sb ? '<p class="sub">Esta versión guarda todo en este equipo.</p>' : hogarId
+        ? `<p class="sub">Sesión iniciada como <b>${esc(userEmail)}</b>. Todos los miembros del hogar ven el mismo menú y la misma lista.</p>
+           <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"><button class="btn sm" data-act="invite">Invitar a alguien del hogar</button><button class="btn ghost sm" data-act="logout">Cerrar sesión</button></div>
+           <textarea id="inv" hidden readonly style="margin-top:10px;min-height:60px"></textarea><p class="sub">La invitación vale 7 días y se usa una sola vez.</p>`
+        : `<p class="sub">Sin sesión: tus datos sólo están en este equipo.</p><button class="btn sm" data-act="login" style="margin-top:10px">Iniciar sesión</button>`}</section>
+    <section class="card"><h3>Respaldo</h3><p class="sub">Tus datos se guardan solos. Si quieres una copia, cópiala y pégala en una nota.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"><button class="btn ghost sm" data-act="export">Copiar respaldo</button><button class="btn ghost sm" data-act="import">Restaurar respaldo</button><button class="btn ghost sm" data-act="reset">Volver a los datos de ejemplo</button></div>
+      <textarea id="bk" hidden style="margin-top:10px" placeholder="Pega aquí tu respaldo"></textarea><button class="btn sm" id="bkgo" data-act="doimport" hidden style="margin-top:8px">Restaurar</button></section>`;
+}
+
+/* ---------- Hoja modal y confirmación ---------- */
+let sheetCtx = null, confirmCb = null;
+function openSheet(html, ctx){ sheetCtx = ctx; $('#panel').innerHTML = html; $('#sheet').hidden = false; document.body.style.overflow = 'hidden'; }
+function closeSheet(){ $('#sheet').hidden = true; document.body.style.overflow = ''; sheetCtx = null; draft = null; scaleTo = null; }
+function ask(msg, okLabel, cb){ confirmCb = cb; openSheet(`<h3>${esc(msg)}</h3><div class="acts"><button class="btn warn" data-act="confirm">${esc(okLabel)}</button><button class="btn ghost" data-act="close">Cancelar</button></div>`, 'confirm'); }
+$('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet') closeSheet(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#sheet').hidden) closeSheet(); });
+
+async function copy(text, box){
+  try { await navigator.clipboard.writeText(text); toast('Copiado'); }
+  catch(e) { const t = $(box); t.hidden = false; t.value = text; t.select(); toast('Selecciona el texto y cópialo'); }
+}
+
+/* ---------- Acciones (delegación de eventos) ---------- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const a = b.dataset.act, id = b.dataset.id;
+  if (b.tagName === 'SELECT' || b.type === 'checkbox' || b.matches('input[type=number]')) return;
+  switch (a) {
+    case 'close': closeSheet(); break;
+    case 'confirm': { const cb = confirmCb; closeSheet(); cb && cb(); break; }
+    case 'day': curDay = b.dataset.k; render(); break;
+    case 'unslot': checkpoint(); S.menu[curDay][b.dataset.m].splice(+b.dataset.ix, 1); save(); render(); toast('Platillo quitado', true); break;
+    case 'clearweek': ask('¿Empezar una semana nueva? Se vacía el menú y se desmarca la lista.', 'Vaciar menú', () => { checkpoint(); S.menu = emptyMenu(); S.checked = {}; S.extras = S.extras.filter(x => !x.done); save(); render(); toast('Semana vacía', true); }); break;
+    case 'viewdish': scaleTo = null; openDish(id); break;
+    case 'scale': { const d = sheetCtx.slice(5); scaleTo = Math.max(0.5, (scaleTo ?? equiv()) + num(b.dataset.d)); openDish(d); break; }
+    case 'scalefam': scaleTo = null; openDish(sheetCtx.slice(5)); break;
+    case 'addtomenu': { const k = $('#addday').value, m = $('#addmeal').value; S.menu[k][m].push(id); save(); closeSheet(); curDay = k; render(); toast(`Agregado al ${DAYS.find(d=>d[0]===k)[2].toLowerCase()}`); break; }
+    case 'newdish': editDish(null); break;
+    case 'editdish': editDish(id); break;
+    case 'dupdish': { const c = clone(dish(id)); c.id = uid(); c.name += ' (copia)'; S.dishes.push(c); save(); render(); editDish(c.id); break; }
+    case 'dfilter': dishFilter = b.dataset.c; render(); break;
+    case 'addline': syncDraft(); draft.lines.push({ing:null, qty:''}); renderEditor(); $('#e-lines .line:last-child .l-name').focus(); break;
+    case 'delline': syncDraft(); draft.lines.splice(+b.dataset.ix, 1); renderEditor(); break;
+    case 'quicking': { syncDraft(); const ix = +b.dataset.ix; ingReturn = {draft: clone(draft), ix}; editIng(null, draft.lines[ix].name); break; }
+    case 'savedish': {
+      syncDraft(); const d = draft;
+      if (!d.name.trim()) { $('#e-name').focus(); toast('Ponle nombre al platillo'); break; }
+      d.lines = d.lines.filter(l => l.ing && num(l.qty) > 0); d.serv = Math.max(num(d.serv), 0.5);
+      const isNew = d.isNew; delete d.isNew;
+      if (isNew) S.dishes.push(d); else S.dishes[S.dishes.findIndex(x => x.id === d.id)] = d;
+      save(); closeSheet(); render(); toast('Platillo guardado'); break;
+    }
+    case 'deldish': ask('¿Borrar este platillo? También se quita del menú.', 'Borrar', () => {
+      checkpoint(); S.dishes = S.dishes.filter(x => x.id !== id);
+      DAYS.forEach(([k]) => MEALS.forEach(([m]) => S.menu[k][m] = S.menu[k][m].filter(x => x !== id)));
+      save(); render(); toast('Platillo borrado', true); }); break;
+    case 'newing': ingReturn = null; editIng(null); break;
+    case 'editing': ingReturn = null; editIng(id); break;
+    case 'saveing': {
+      const i = ingDraft; i.name = $('#i-name').value.trim(); i.cat = $('#i-cat').value; i.unit = $('#i-unit').value;
+      ['kcal','p','c','g'].forEach(k => i[k] = num($('#i-'+k).value));
+      if (!i.name) { toast('Ponle nombre'); break; }
+      if (S.ings.some(x => x.id !== i.id && x.name.toLowerCase() === i.name.toLowerCase())) { toast('Ya existe un ingrediente con ese nombre'); break; }
+      const isNew = i.isNew; delete i.isNew;
+      if (isNew) S.ings.push(i); else S.ings[S.ings.findIndex(x => x.id === i.id)] = i;
+      save();
+      if (ingReturn) { draft = ingReturn.draft; draft.lines[ingReturn.ix] = {ing:i.id, qty:draft.lines[ingReturn.ix].qty}; ingReturn = null; render(); renderEditor(); }
+      else { closeSheet(); render(); }
+      toast('Ingrediente guardado'); break;
+    }
+    case 'deling': {
+      const used = S.dishes.filter(d => d.lines.some(l => l.ing === id)).map(d => d.name);
+      if (used.length) { toast('Se usa en: ' + used.slice(0,3).join(', ') + (used.length>3?'…':'')); break; }
+      ask('¿Borrar este ingrediente?', 'Borrar', () => { checkpoint(); S.ings = S.ings.filter(x => x.id !== id); save(); render(); toast('Ingrediente borrado', true); }); break;
+    }
+    case 'copylist': copy(listText(), '#copybox'); break;
+    case 'delx': checkpoint(); S.extras = S.extras.filter(x => x.id !== id); save(); render(); toast('Quitado', true); break;
+    case 'uncheck': S.checked = {}; S.extras.forEach(x => x.done = false); save(); render(); break;
+    case 'adults': S.family.adults = Math.max(0, S.family.adults + num(b.dataset.d)); save(); render(); break;
+    case 'addkid': S.family.kids.push({id:uid(), name:'Niña ' + (S.family.kids.length+1), f:0.5}); save(); render(); break;
+    case 'delkid': checkpoint(); S.family.kids = S.family.kids.filter(k => k.id !== id); save(); render(); toast('Quitado', true); break;
+    case 'export': copy(JSON.stringify(S), '#bk'); break;
+    case 'import': $('#bk').hidden = false; $('#bk').value = ''; $('#bkgo').hidden = false; $('#bk').focus(); break;
+    case 'doimport': try { const n = JSON.parse($('#bk').value); if (!n.ings || !n.dishes || !n.menu) throw 0; checkpoint(); S = n; save(); render(); toast('Respaldo restaurado', true); } catch(err) { toast('Ese texto no es un respaldo válido'); } break;
+    case 'login': authScreen(false); break;
+    case 'logout': sb.auth.signOut(); break;
+    case 'invite': (async () => {
+      const code = Array.from(crypto.getRandomValues(new Uint8Array(8)), x => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x % 32]).join('');
+      const { error } = await sb.from('invitaciones').insert({ codigo: code, hogar_id: hogarId });
+      if (error) { toast('No se pudo crear la invitación'); return; }
+      const link = location.origin + location.pathname + '?unirse=' + code;
+      $('#inv').hidden = false; $('#inv').value = link; copy(link, '#inv');
+    })(); break;
+    case 'reset': ask('¿Reemplazar todo con los datos de ejemplo?', 'Reemplazar', () => { checkpoint(); S = seedState(); save(); render(); toast('Datos de ejemplo cargados', true); }); break;
+  }
+});
+
+/* Cambios en selects, checkboxes y campos */
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.act === 'slot' && t.value) { S.menu[curDay][t.dataset.m].push(t.value); save(); render(); return; }
+  if (t.dataset.act === 'check') { S.checked[t.dataset.id] = t.checked; save(); render(); return; }
+  if (t.dataset.act === 'checkx') { const x = S.extras.find(x => x.id === t.dataset.id); if (x) x.done = t.checked; save(); render(); return; }
+  if (t.classList.contains('l-name')) { syncDraft(); renderEditor(); return; }
+  if (t.id === 'i-unit') { $('#i-per').textContent = `Valores nutricionales ${t.value==='pz'?'por pieza':'por 100 '+t.value} (de la etiqueta o de una tabla nutrimental):`; return; }
+  if (t.dataset.kid) { const k = S.family.kids.find(k => k.id === t.dataset.kid); if (k) { k[t.dataset.k] = t.dataset.k === 'f' ? Math.max(0, num(t.value)) : t.value; save(); render(); } return; }
+  if (t.id === 'target') { S.family.target = Math.max(0, num(t.value)); save(); return; }
+});
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'dq') { dishQuery = t.value; const pos = t.selectionStart; render(); const n = $('#dq'); n.focus(); n.setSelectionRange(pos,pos); }
+  if (t.id === 'iq') { ingQuery = t.value; const pos = t.selectionStart; render(); const n = $('#iq'); n.focus(); n.setSelectionRange(pos,pos); }
+  if (draft && (t.classList.contains('l-qty') || t.id === 'e-serv')) { syncDraft(); updateTotals();
+    const row = t.closest('.line'); if (row) { const l = draft.lines[+row.dataset.ix], i = ing(l.ing); if (i) row.querySelector('.u').innerHTML = `${i.unit === 'pz' ? 'piezas' : i.unit === 'g' ? 'gramos' : 'mililitros'} · ${r0(lineNut(l).kcal)} kcal`; } }
+});
+document.addEventListener('submit', async e => {
+  if (e.target.id === 'login') { e.preventDefault(); authEmail = $('#email').value.trim();
+    const { error } = await sb.auth.signInWithOtp({ email: authEmail, options: { emailRedirectTo: location.origin + location.pathname } });
+    if (error) toast('No se pudo enviar: ' + error.message); else authScreen(true); return; }
+  if (e.target.id === 'otp') { e.preventDefault();
+    const { error } = await sb.auth.verifyOtp({ email: authEmail, token: $('#code').value.trim(), type: 'email' });
+    if (error) toast('Código incorrecto o vencido'); return; }
+  if (e.target.id !== 'xform') return; e.preventDefault();
+  const v = $('#xtext').value.trim(); if (!v) return;
+  S.extras.push({id:uid(), text:v, done:false}); save(); render(); $('#xtext').focus();
+});
+
+/* Copia lo escrito en el editor al borrador (sin perder el foco al teclear) */
+function syncDraft(){
+  if (!draft || !$('#e-name')) return;
+  draft.name = $('#e-name').value; draft.cat = $('#e-cat').value; draft.serv = $('#e-serv').value; draft.notes = $('#e-notes').value;
+  document.querySelectorAll('#e-lines .line').forEach(row => {
+    const l = draft.lines[+row.dataset.ix]; const nm = row.querySelector('.l-name').value.trim();
+    const found = S.ings.find(i => i.name.toLowerCase() === nm.toLowerCase());
+    l.ing = found ? found.id : null; l.name = nm; l.qty = row.querySelector('.l-qty').value;
+  });
+}
+
+route();
+connect();
+}
+</script>
+</body>
+</html>
